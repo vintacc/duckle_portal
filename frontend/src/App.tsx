@@ -2276,6 +2276,23 @@ export default function App() {
         [repo],
     );
 
+    // Modified by Ethica System for DataPlatform: the Portal opens the web editor with ?pipeline=<id> (open that pipeline as
+    // the active tab) or ?new=1 (the new-pipeline dialog). Done once, when the workspace is loaded; the parameter is then
+    // dropped from the URL. An unknown id is ignored: the editor shows its normal view.
+    useEffect(() => {
+        if (!workspaceReady || !isWebBackend()) return;
+        const q = new URLSearchParams(window.location.search);
+        const pipeline = q.get('pipeline');
+        const fresh = q.get('new') === '1';
+        if (pipeline === null && !fresh) return;
+        if (pipeline !== null) handleOpenPipeline(pipeline);
+        if (fresh) openNewPipelineModal('pipelines');
+        q.delete('pipeline');
+        q.delete('new');
+        const rest = q.toString();
+        window.history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
+    }, [workspaceReady, handleOpenPipeline, openNewPipelineModal]);
+
     const handleNewFolderInRepo = useCallback(
         (parentId: string) => {
             const id = freshId('f');
