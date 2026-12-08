@@ -409,13 +409,12 @@ export default function App() {
     const [showChatPanel, setShowChatPanel] = useState(false);
     const [showSwarm, setShowSwarm] = useState(false);
     const [showGitPanel, setShowGitPanel] = useState(false);
-    // DataPlatform: senza «Collabora» il server spegne Git (whoami.git=false) e il pulsante sparisce
+    // DataPlatform: senza «Collabora» il server spegne Git (404 sui comandi Git) e il pulsante sparisce
     const [webGit, setWebGit] = useState(true);
     useEffect(() => {
         if (isTauri()) return;
-        fetch('api/whoami')
-            .then(r => (r.ok ? r.json() : null))
-            .then(w => { if (w && w.git === false) setWebGit(false); })
+        fetch('api/cmd/workspace_git_status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+            .then(r => { if (r.status === 404) setWebGit(false); })
             .catch(() => {});
     }, []);
 
