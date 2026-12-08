@@ -1,3 +1,4 @@
+// Modified by Ethica System for DataPlatform
 //! duckle-runner: headless execution of a Duckle pipeline file.
 //!
 //! Runs a pipeline standalone on a server with no desktop app. It also serves
@@ -45,6 +46,13 @@ mod catalog_cmd;
 mod branch;
 mod build;
 mod console_auth;
+// Shared with the desktop app, not copied. It was written for that crate and reaches for
+// `crate::secrets`, so this is the same three-line alias the desktop has.
+#[path = "../../../apps/desktop/src/workspace_git.rs"]
+mod workspace_git;
+mod secrets {
+    pub(crate) use duckle_secrets::{decrypt_value, encrypt_value, is_encrypted, workspace_key};
+}
 use duckle_duckdb_engine::context;
 mod drift;
 mod follow;

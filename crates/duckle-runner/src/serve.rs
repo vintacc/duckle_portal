@@ -1,3 +1,4 @@
+// Modified by Ethica System for DataPlatform
 //! The `serve` subcommand: a lightweight web management console for running
 //! and monitoring Duckle pipelines on a server, with no desktop app.
 //!
@@ -902,8 +903,48 @@ fn connection_secret_cmd(workspace: &Path, cmd: &str, body: &[u8]) -> Result<Str
     }
 }
 
+/// The desktop's `workspace_git_*` commands, on this server's workspace. The client's
+/// `workspacePath` is never read: the repo is always `state.workspace`. The route gate
+/// already asked for operator; the commands that change repo wiring need admin.
+fn workspace_git_cmd(state: &WebState, who: &console_auth::Identity, cmd: &str, body: &[u8]) -> Reply {
+    use crate::workspace_git as g;
+    if matches!(
+        cmd,
+        "workspace_git_init" | "workspace_git_remote_set" | "workspace_git_save_pat"
+            | "workspace_git_clear_pat" | "workspace_git_branch_create" | "workspace_git_branch_checkout"
+    ) && !who.role.allows(console_auth::Role::Admin)
+    {
+        audit::record(&state.workspace, Some(who), "editor.api", cmd, audit::Outcome::Denied);
+        return respond_403(&format!("this needs the admin role; you have {}", who.role.as_str()));
+    }
+    let args: Value = serde_json::from_slice(body).unwrap_or(Value::Null);
+    let arg = |k: &str| args.get(k).and_then(Value::as_str).unwrap_or_default();
+    let ws = state.workspace.as_path();
+    let out: Result<Value, String> = match cmd {
+        "workspace_git_status" => g::status(ws).map(|s| serde_json::to_value(s).unwrap_or(Value::Null)),
+        "workspace_git_init" => g::init(ws).map(|_| Value::Null),
+        "workspace_git_commit" => g::add_all(ws).and_then(|_| g::commit(ws, arg("message"))).map(Value::String),
+        "workspace_git_push" => g::push(ws).map(Value::String),
+        "workspace_git_pull" => g::pull(ws).map(Value::String),
+        "workspace_git_branches" => g::branches(ws).map(|b| json!(b)),
+        "workspace_git_branch_create" => g::branch_create(ws, arg("name")).map(|_| Value::Null),
+        "workspace_git_branch_checkout" => g::branch_checkout(ws, arg("name")).map(|_| Value::Null),
+        "workspace_git_remote_set" => g::remote_set(ws, arg("url")).map(|_| Value::Null),
+        "workspace_git_save_pat" => g::save_pat(ws, arg("token")).map(|_| Value::Null),
+        _ => g::clear_pat(ws).map(|_| Value::Null),
+    };
+    match out {
+        Ok(v) => respond_json(&v),
+        Err(e) => respond_err("422 Unprocessable Entity", &e),
+    }
+}
+
 fn dispatch_cmd(state: &WebState, who: &console_auth::Identity, cmd: &str, body: &[u8]) -> Reply {
     match cmd {
+        "workspace_git_status" | "workspace_git_init" | "workspace_git_commit" | "workspace_git_push"
+        | "workspace_git_pull" | "workspace_git_branches" | "workspace_git_branch_create"
+        | "workspace_git_branch_checkout" | "workspace_git_remote_set" | "workspace_git_save_pat"
+        | "workspace_git_clear_pat" => workspace_git_cmd(state, who, cmd, body),
         // Drives the editor's runtime indicator offline -> ready.
         "ping" => respond_json(&Value::String("pong".into())),
         // What the swarm view can offer: the Anthropic sign-in on this server,
