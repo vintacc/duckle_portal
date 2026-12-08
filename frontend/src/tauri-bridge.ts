@@ -777,7 +777,7 @@ export type CiStatus = {
 };
 
 export async function workspaceGitStatus(workspacePath: string): Promise<GitStatus | null> {
-    if (!isTauri() || !workspacePath) return null;
+    if ((!isTauri() && !isWebBackend()) || !workspacePath) return null; // DataPlatform: Git also on the web backend
     try {
         return await invoke<GitStatus>('workspace_git_status', { workspacePath });
     } catch (err) {
