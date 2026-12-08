@@ -919,10 +919,6 @@ fn web_git_on() -> bool {
 
 fn workspace_git_cmd(state: &WebState, who: &console_auth::Identity, cmd: &str, body: &[u8]) -> Reply {
     use crate::workspace_git as g;
-    // DataPlatform: progetto senza «Collabora», il salvataggio e la pubblicazione li fa la piattaforma
-    if !web_git_on() {
-        return respond_err("404 Not Found", "Git is off for this workspace");
-    }
     if matches!(
         cmd,
         "workspace_git_init" | "workspace_git_remote_set" | "workspace_git_save_pat"
@@ -931,6 +927,10 @@ fn workspace_git_cmd(state: &WebState, who: &console_auth::Identity, cmd: &str, 
     {
         audit::record(&state.workspace, Some(who), "editor.api", cmd, audit::Outcome::Denied);
         return respond_403(&format!("this needs the admin role; you have {}", who.role.as_str()));
+    }
+    // DataPlatform: dopo il controllo del ruolo; progetto senza «Collabora», il salvataggio e la pubblicazione li fa la piattaforma
+    if !web_git_on() {
+        return respond_err("404 Not Found", "Git is off for this workspace");
     }
     let args: Value = serde_json::from_slice(body).unwrap_or(Value::Null);
     let arg = |k: &str| args.get(k).and_then(Value::as_str).unwrap_or_default();
