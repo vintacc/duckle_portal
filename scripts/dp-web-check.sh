@@ -55,6 +55,13 @@ g "$T/ws2" add -A; g "$T/ws2" commit -qm elsewhere; g "$T/ws2" push -q
 r=$(api $PORT "$TOKEN" /api/cmd/workspace_git_pull '{}'); has "git pull" "$r" '200 '
 [ -f "$T/ws/from-elsewhere.txt" ] && ok "pull brought the remote file" || bad "pull brought the remote file" "missing"
 
+# --- .git is never writable from the editor (hooks would run commands on the server)
+r=$(api $PORT "$TOKEN" /api/fs/write "{\"path\":\"$T/ws/.git/hooks/post-commit\",\"content\":\"#!/bin/sh\"}")
+has "write into .git refused" "$r" '403'
+[ ! -e "$T/ws/.git/hooks/post-commit" ] && ok "no hook written" || bad "no hook written" "file exists"
+r=$(api $PORT "$TOKEN" /api/fs/write "{\"path\":\"$T/ws/notes2.txt\",\"content\":\"x\"}")
+has "normal write still works" "$r" '200'
+
 # --- autodetect: the editor on the web calls /api/inspect (frontend/src/tauri-bridge.ts)
 r=$(api $PORT "$TOKEN" /api/inspect "{\"format\":\"csv\",\"options\":{\"path\":\"$T/ws/data/people.csv\",\"hasHeader\":true,\"delimiter\":\",\"}}")
 has "autodetect csv (/api/inspect)" "$r" '"name"'; echo "      $r" | cut -c1-300

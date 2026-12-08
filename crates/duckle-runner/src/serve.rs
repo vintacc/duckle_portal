@@ -786,6 +786,12 @@ fn dispatch_fs(state: &WebState, op: &str, body: &[u8]) -> Reply {
         Ok(p) => p,
         Err(e) => return respond_err("400 Bad Request", &e),
     };
+    // DataPlatform: the editor never writes inside .git (hooks and config would run commands on the server).
+    if matches!(op, "write" | "mkdir" | "remove")
+        && target.components().any(|c| c.as_os_str().to_string_lossy().eq_ignore_ascii_case(".git"))
+    {
+        return respond_err("403 Forbidden", "the .git folder cannot be changed from the editor");
+    }
     match op {
         "exists" => respond_json(&serde_json::json!({ "exists": target.exists() })),
         "read" => match std::fs::read_to_string(&target) {
