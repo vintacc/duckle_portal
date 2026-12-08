@@ -912,8 +912,17 @@ fn connection_secret_cmd(workspace: &Path, cmd: &str, body: &[u8]) -> Result<Str
 /// The desktop's `workspace_git_*` commands, on this server's workspace. The client's
 /// `workspacePath` is never read: the repo is always `state.workspace`. The route gate
 /// already asked for operator; the commands that change repo wiring need admin.
+/// DataPlatform: `DUCKLE_WEB_GIT=off` toglie il pannello Git (comandi e pulsante).
+fn web_git_on() -> bool {
+    std::env::var("DUCKLE_WEB_GIT").map_or(true, |v| v != "off")
+}
+
 fn workspace_git_cmd(state: &WebState, who: &console_auth::Identity, cmd: &str, body: &[u8]) -> Reply {
     use crate::workspace_git as g;
+    // DataPlatform: progetto senza «Collabora», il salvataggio e la pubblicazione li fa la piattaforma
+    if !web_git_on() {
+        return respond_err("404 Not Found", "Git is off for this workspace");
+    }
     if matches!(
         cmd,
         "workspace_git_init" | "workspace_git_remote_set" | "workspace_git_save_pat"
@@ -2691,7 +2700,7 @@ fn dispatch_console(req: &Request, state: &Arc<State>, who: console_auth::Identi
         return respond_json(&json!({ "ok": true }));
     }
     if route == ("GET", "/api/whoami") {
-        return respond_json(&json!({ "label": who.label, "role": who.role.as_str(), "open": state.console.is_open() }),
+        return respond_json(&json!({ "label": who.label, "role": who.role.as_str(), "open": state.console.is_open(), "git": web_git_on() }),
         );
     }
 

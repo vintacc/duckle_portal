@@ -50,6 +50,7 @@ import SetupWizard from './workflow-ui/SetupWizard';
 import ChatPanel from './workflow-ui/ChatPanel';
 import SwarmPanel, { type SwarmRunNodes } from './swarm/SwarmPanel';
 import GitPanel from './workflow-ui/GitPanel';
+import { isTauri } from './tauri-dialog';
 import WindowControls from './workflow-ui/WindowControls';
 import WindowResizeHandles from './workflow-ui/WindowResizeHandles';
 import { engineStatus, seedSampleWorkspace, importJobFile, externalComponents } from './tauri-bridge';
@@ -408,6 +409,15 @@ export default function App() {
     const [showChatPanel, setShowChatPanel] = useState(false);
     const [showSwarm, setShowSwarm] = useState(false);
     const [showGitPanel, setShowGitPanel] = useState(false);
+    // DataPlatform: senza «Collabora» il server spegne Git (whoami.git=false) e il pulsante sparisce
+    const [webGit, setWebGit] = useState(true);
+    useEffect(() => {
+        if (isTauri()) return;
+        fetch('api/whoami')
+            .then(r => (r.ok ? r.json() : null))
+            .then(w => { if (w && w.git === false) setWebGit(false); })
+            .catch(() => {});
+    }, []);
 
     useEffect(() => {
         if (!isInTauri()) return;
@@ -2835,7 +2845,7 @@ export default function App() {
                 >
                     <SettingsIcon size={14} />
                 </button>
-                <button
+                {webGit && <button
                     type="button"
                     className="topbar-theme-toggle"
                     data-tour="git"
@@ -2846,7 +2856,7 @@ export default function App() {
                     disabled={!workspacePathState}
                 >
                     <GitBranch size={14} />
-                </button>
+                </button>}
                 <button
                     type="button"
                     className={`topbar-theme-toggle topbar-swarm${showSwarm ? ' is-on' : ''}`}
@@ -3180,7 +3190,7 @@ export default function App() {
                 />
             ) : null}
 
-            {showGitPanel && workspacePathState ? (
+            {showGitPanel && webGit && workspacePathState ? (
                 <GitPanel
                     workspacePath={workspacePathState}
                     onClose={() => setShowGitPanel(false)}
