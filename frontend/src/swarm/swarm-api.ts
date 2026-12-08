@@ -1,3 +1,4 @@
+// Modified by Ethica System for DataPlatform: relative API URLs (editor under a sub-path)
 // The swarm's transport. The desktop app streams events over a Tauri channel;
 // the web editor POSTs to /api/swarm_stream and reads Server-Sent Events, the
 // same way a run streams (tauri-bridge runViaSse). Both end with the
@@ -91,7 +92,7 @@ async function runViaSse(
     };
     let res: Response;
     try {
-        res = await fetch('/api/swarm_stream', {
+        res = await fetch('api/swarm_stream', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(request),

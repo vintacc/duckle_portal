@@ -1,3 +1,4 @@
+// Modified by Ethica System for DataPlatform: relative API URLs (editor under a sub-path)
 import type { ComponentDef } from './workflow-ui/palette-data';
 import { Channel, invoke } from '@tauri-apps/api/core';
 import { isTauri } from './tauri-dialog';
@@ -58,7 +59,7 @@ export async function tauriAutodetect(
         }
     }
     if (isWebBackend()) {
-        const res = await fetch('/api/inspect', {
+        const res = await fetch('api/inspect', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ format, options }),
@@ -212,7 +213,7 @@ async function runViaSse(
         error,
     });
     try {
-        const res = await fetch('/api/run_stream', {
+        const res = await fetch('api/run_stream', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

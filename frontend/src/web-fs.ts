@@ -1,3 +1,4 @@
+// Modified by Ethica System for DataPlatform: relative API URLs (editor under a sub-path)
 // Server-backed filesystem for the web edition (#75 phase 2). The browser can't
 // touch the server's disk, so workspace.ts routes its file ops through here to
 // the duckle-runner web API (/api/fs/*) instead of the Tauri fs plugin. The
@@ -10,7 +11,7 @@ export function isWebBackend(): boolean {
 }
 
 async function fsApi<T>(op: string, payload: Record<string, unknown>): Promise<T> {
-    const res = await fetch(`/api/fs/${op}`, {
+    const res = await fetch(`api/fs/${op}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),

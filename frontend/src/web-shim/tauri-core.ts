@@ -1,3 +1,4 @@
+// Modified by Ethica System for DataPlatform: relative API URLs (editor under a sub-path)
 // Web-build shim for `@tauri-apps/api/core`.
 //
 // In the desktop app the frontend talks to the Rust backend through Tauri's
@@ -10,7 +11,7 @@ export async function invoke<T = unknown>(
     cmd: string,
     args?: Record<string, unknown>,
 ): Promise<T> {
-    const res = await fetch(`/api/cmd/${cmd}`, {
+    const res = await fetch(`api/cmd/${cmd}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(args ?? {}),

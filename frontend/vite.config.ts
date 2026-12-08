@@ -16,6 +16,9 @@ const web = process.env.DUCKLE_WEB === '1';
 export default defineConfig({
     plugins: [react()],
 
+    // DataPlatform: relative URLs in the web build, so the editor also works under a sub-path (/studio/<id>/).
+    base: web ? './' : '/',
+
     // Tauri injects env vars; tell Vite to expose them.
     envPrefix: ['VITE_', 'TAURI_ENV_*'],
 
