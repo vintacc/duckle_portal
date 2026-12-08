@@ -9,6 +9,16 @@ import { isTauri } from './tauri-dialog';
 import { applyFontSize, getFontSize } from './font-size';
 import './styles.css';
 
+// Modified by Ethica System for DataPlatform: in the editor opened from the Portal (web build) the user lands on the
+// project, with no guided tour, no start screen and no review request.
+if (!isTauri()) {
+    try {
+        localStorage.setItem('duckle.tour.v5.done', '1');
+        localStorage.setItem('duckle.reviewPrompt', 'dismissed');
+        localStorage.setItem('duckle:v1:showHomeOnStartup', 'false'); // persistence.ts KEY_PREFIX
+    } catch { /* storage off: nothing to remember */ }
+}
+
 // Apply the saved UI font size before first paint so the app renders at the
 // user's chosen size with no flash of the default.
 applyFontSize(getFontSize());
