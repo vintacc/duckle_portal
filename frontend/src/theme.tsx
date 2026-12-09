@@ -1,3 +1,4 @@
+import { isTauri } from './tauri-dialog';
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 
 export type Theme = 'dark' | 'light';
@@ -18,6 +19,7 @@ const STORAGE_KEY = 'duckle:theme';
 
 function readInitialTheme(): Theme {
     if (typeof window === 'undefined') return 'dark';
+    if (!isTauri()) return 'light'; // Modified by Ethica System for DataPlatform: the web edition uses the Portal look
     try {
         const stored = localStorage.getItem(STORAGE_KEY);
         if (stored === 'light' || stored === 'dark') return stored;

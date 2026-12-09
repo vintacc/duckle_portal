@@ -1,0 +1,90 @@
+/* Modified by Ethica System for DataPlatform: Portal look for the editor opened from the Portal (web build).
+   Active only when main.tsx sets data-dp on <html>; the desktop app never sets it. Light theme only. */
+
+:root[data-dp][data-theme='light'] {
+    --bg-0: #ffffff;
+    --bg-1: #f4f2ec;
+    --bg-2: #ebf0f7;
+    --bg-3: #dde6f1;
+    --bg-4: #c3d7ee;
+    --bg-elevated: #ffffff;
+    --border: #e5e5e5;
+    --border-strong: #d4d4d4;
+    --border-bright: #bfbfbf;
+
+    --text-1: #1f1f1f;
+    --text-2: #3d3d3d;
+    --text-3: #666666;
+    --text-4: #9a9a9a;
+
+    --accent: #003b74;
+    --accent-strong: #002a55;
+    --accent-cyan: #003b74;
+    --accent-cyan-strong: #001d3e;
+    --btn-primary-bg: #003b74;
+    --btn-primary-bg-strong: #002a55;
+    --btn-primary-fg: #ffffff;
+    --accent-soft: rgba(0, 59, 116, 0.08);
+    --accent-glow: rgba(0, 59, 116, 0.18);
+    --gradient-brand: linear-gradient(135deg, #003b74, #1b578a);
+
+    /* Orange stays a mark only: the logo glyph. */
+    --logo-disc: #ffffff;
+    --logo-glyph: #ef4d0b;
+    --logo-ring: rgba(0, 29, 62, 0.12);
+
+    --danger: #b42318;
+    --success: #1e7a46;
+    --warn: #b54708;
+
+    --shadow-1: 0 1px 2px rgba(0, 29, 62, 0.06);
+    --shadow-2: 0 10px 30px rgba(0, 29, 62, 0.16), 0 2px 6px rgba(0, 29, 62, 0.08);
+    --shadow-glow: none;
+    --focus-ring: 0 0 0 3px rgba(0, 59, 116, 0.25);
+
+    --radius-sm: 4px;
+    --radius: 4px;
+    --radius-lg: 8px;
+    --radius-xl: 12px;
+}
+
+:root[data-dp] body,
+:root[data-dp] html,
+:root[data-dp] #root {
+    background: var(--bg-0);
+    font-family: 'Source Sans 3 Variable', 'Source Sans 3', ui-sans-serif, system-ui, 'Segoe UI', Arial, sans-serif;
+    font-feature-settings: normal;
+    letter-spacing: normal;
+}
+
+:root[data-dp] .topbar::after {
+    display: none;
+}
+
+:root[data-dp] .node.is-selected {
+    box-shadow: 0 0 0 2px var(--accent), var(--shadow-1);
+}
+
+:root[data-dp] .properties-mapper-button {
+    box-shadow: var(--shadow-1);
+}
+
+/* One theme in the web edition. */
+:root[data-dp] .topbar-theme-toggle {
+    display: none;
+}
+
+:root[data-dp] .react-flow__minimap {
+    background: var(--bg-0);
+    border: 1px solid var(--border);
+}
+
+/* Support goes through the Portal, not the upstream community link. */
+:root[data-dp] .statusbar-support {
+    display: none;
+}
+
+/* Opened from the Portal the editor is «Studio»: no product label in the top bar. */
+:root[data-dp] .brand-text {
+    display: none;
+}

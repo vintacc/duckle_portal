@@ -8,10 +8,14 @@ import { ThemeProvider } from './theme';
 import { isTauri } from './tauri-dialog';
 import { applyFontSize, getFontSize } from './font-size';
 import './styles.css';
+import '@fontsource-variable/source-sans-3/wght.css';
+import './dp-theme.css';
 
 // Modified by Ethica System for DataPlatform: in the editor opened from the Portal (web build) the user lands on the
 // project, with no guided tour, no start screen and no review request.
 if (!isTauri()) {
+    document.documentElement.dataset.dp = ''; // Portal look (dp-theme.css)
+    document.title = 'Studio';
     try {
         localStorage.setItem('duckle.tour.v5.done', '1');
         localStorage.setItem('duckle.reviewPrompt', 'dismissed');
