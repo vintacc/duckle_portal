@@ -19,6 +19,7 @@ if (!isTauri()) {
     try {
         localStorage.setItem('duckle.tour.v5.done', '1');
         localStorage.setItem('duckle.reviewPrompt', 'dismissed');
+        localStorage.setItem('duckle.properties.collapsed', '0'); // the panel opens with a node, closes with the canvas
         localStorage.setItem('duckle:v1:showHomeOnStartup', 'false'); // persistence.ts KEY_PREFIX
     } catch { /* storage off: nothing to remember */ }
 }

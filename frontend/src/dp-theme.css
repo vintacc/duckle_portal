@@ -101,3 +101,13 @@
 :root[data-dp] .app[data-loading] {
     visibility: hidden;
 }
+
+/* No start screen and no manual save: the editor opens on the project and saves by itself. The panel closes from
+   the canvas, so it has no collapse rail. */
+:root[data-dp] .home-launcher,
+:root[data-dp] .toolbar [data-tour='home'],
+:root[data-dp] .toolbar [data-tour='home'] + .toolbar-sep,
+:root[data-dp] .toolbar [data-tour='save'],
+:root[data-dp] .properties-collapse-toggle {
+    display: none;
+}

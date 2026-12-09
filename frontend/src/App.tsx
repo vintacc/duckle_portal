@@ -442,14 +442,6 @@ export default function App() {
     // hydrated, so auto-save can't overwrite the server/disk files with empty
     // in-memory defaults. Pure browser (no backend) is ready immediately.
     const [workspaceReady, setWorkspaceReady] = useState<boolean>(!isInTauri() && !isWebBackend());
-    // Modified by Ethica System for DataPlatform: in the web edition the active context is always the project's own
-    // (same name as the project); there is no picker.
-    useEffect(() => {
-        if (!isWebBackend() || !workspaceReady) return;
-        const project = repo.find(i => i.type === 'project');
-        const ctx = repo.find(i => i.type === 'context' && i.name === project?.name);
-        if (ctx && ctx.id !== activeContextId) setActiveContextId(ctx.id);
-    }, [repo, workspaceReady, activeContextId]);
     // A structural workspace file (duckle.json / repository.json) failed to
     // parse - we stay un-ready so auto-save can't overwrite the good files,
     // and show a banner naming the file. `corruptFiles` holds per-item files
@@ -3093,7 +3085,9 @@ export default function App() {
                     />
                     </SubflowPortsContext.Provider>
                 </section>
-                <PropertiesPanel
+                {/* Modified by Ethica System for DataPlatform: in the web edition the panel exists only while a node is
+                    selected, so a click on the canvas closes it completely. */}
+                {(!isWebBackend() || selectedNode) && <PropertiesPanel
                     selected={selectedNode}
                     allNodes={nodes}
                     edges={edges}
@@ -3111,7 +3105,7 @@ export default function App() {
                     }
                     onLoadPreviewRows={handleLoadPreviewRows}
                     isRunning={isRunning}
-                />
+                />}
             </main>
 
             <BottomPanel
