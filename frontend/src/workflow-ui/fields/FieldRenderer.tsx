@@ -9,6 +9,9 @@ import {
     TextareaField,
 } from './PrimitiveFields';
 import SqlField from './SqlField';
+import { isWebBackend } from '../../web-fs';
+import type { ActiveContext } from './FieldContext';
+import type { RepoItem } from '../../repo-types';
 import { FilePathField } from './FilePathField';
 import { ExpressionField } from './ExpressionField';
 import { ColumnField, ColumnsField } from './ColumnField';
@@ -173,7 +176,14 @@ function ContextBindable({
     onChange: (v: unknown) => void;
     children: (value: unknown, onChange: (v: unknown) => void) => React.ReactNode;
 }) {
-    const { activeContext } = useContext(FieldContext);
+    const { activeContext, repoItems } = useContext(FieldContext);
+    if (isWebBackend()) {
+        return (
+            <ProjectContextsBindable value={value} onChange={onChange} contexts={projectContexts(repoItems)}>
+                {children}
+            </ProjectContextsBindable>
+        );
+    }
     const vars = activeContext?.variables ?? [];
     if (!activeContext || vars.length === 0) {
         return <>{children(value, onChange)}</>;
@@ -207,6 +217,74 @@ function ContextBindable({
                 <div className="ctx-bound" title="Resolved from the active context at run time">
                     <span className="ctx-bound-token">{'${' + boundKey + '}'}</span>
                     <span className="ctx-bound-hint">from {activeContext.name}</span>
+                </div>
+            ) : (
+                children(value, onChange)
+            )}
+        </div>
+    );
+}
+
+// Modified by Ethica System for DataPlatform: in the web edition a field binds to a variable of any context of the
+// project, written in full as ${context.key} (the form the platform resolves and checks); no active context.
+function projectContexts(repoItems: RepoItem[]): ActiveContext[] {
+    return repoItems
+        .filter(r => r.type === 'context')
+        .map(r => ({
+            id: r.id,
+            name: r.name,
+            variables: ((r.payload as { variables?: ActiveContext['variables'] } | undefined)?.variables ?? []).filter(
+                v => typeof v?.key === 'string' && v.key.length > 0,
+            ),
+        }))
+        .filter(c => c.variables.length > 0)
+        .sort((a, b) => (a.name === 'piattaforma' ? -1 : b.name === 'piattaforma' ? 1 : a.name.localeCompare(b.name)));
+}
+
+function ProjectContextsBindable({
+    value,
+    onChange,
+    contexts,
+    children,
+}: {
+    value: unknown;
+    onChange: (v: unknown) => void;
+    contexts: ActiveContext[];
+    children: (value: unknown, onChange: (v: unknown) => void) => React.ReactNode;
+}) {
+    if (contexts.length === 0) return <>{children(value, onChange)}</>;
+    const strVal = typeof value === 'string' ? value : '';
+    const m = strVal.match(/^\$\{\s*([^}.\s]+)\.([^}]+?)\s*\}$/);
+    const ctx = m ? contexts.find(c => c.name === m[1] && c.variables.some(v => v.key === m[2])) : undefined;
+    const bound = ctx ? `${ctx.name}.${m![2]}` : '';
+    return (
+        <div className="ctx-bindable">
+            <select
+                className="schema-input ctx-source-select"
+                value={bound || '__manual'}
+                onChange={e => {
+                    const v = e.target.value;
+                    // Back to manual drops the property (no empty value left in the pipeline).
+                    onChange(v === '__manual' ? undefined : '${' + v + '}');
+                }}
+                title="Valore scritto a mano o variabile di un contesto del progetto"
+            >
+                <option value="__manual">Valore scritto a mano</option>
+                {contexts.map(c => (
+                    <optgroup key={c.id} label={c.name}>
+                        {c.variables.map(v => (
+                            <option key={v.key} value={`${c.name}.${v.key}`}>
+                                {v.key}
+                                {v.secret ? ' = ••••' : ` = ${v.value}`}
+                            </option>
+                        ))}
+                    </optgroup>
+                ))}
+            </select>
+            {ctx ? (
+                <div className="ctx-bound" title="Valore dell'ambiente in cui gira la pipeline">
+                    <span className="ctx-bound-token">{'${' + bound + '}'}</span>
+                    <span className="ctx-bound-hint">da {ctx.name}</span>
                 </div>
             ) : (
                 children(value, onChange)
