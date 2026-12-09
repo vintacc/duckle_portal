@@ -253,23 +253,22 @@ function ProjectContextsBindable({
     children: (value: unknown, onChange: (v: unknown) => void) => React.ReactNode;
 }) {
     if (contexts.length === 0) return <>{children(value, onChange)}</>;
-    const strVal = typeof value === 'string' ? value : '';
-    const m = strVal.match(/^\$\{\s*([^}.\s]+)\.([^}]+?)\s*\}$/);
-    const ctx = m ? contexts.find(c => c.name === m[1] && c.variables.some(v => v.key === m[2])) : undefined;
-    const bound = ctx ? `${ctx.name}.${m![2]}` : '';
+    // Free text field as before; the side button only fills it with a variable, written in full.
     return (
-        <div className="ctx-bindable">
+        <div className="ctx-pick-row">
+            <div className="ctx-pick-field">{children(value, onChange)}</div>
             <select
-                className="schema-input ctx-source-select"
-                value={bound || '__manual'}
+                className="ctx-pick-button"
+                value=""
                 onChange={e => {
-                    const v = e.target.value;
-                    // Back to manual drops the property (no empty value left in the pipeline).
-                    onChange(v === '__manual' ? undefined : '${' + v + '}');
+                    if (e.target.value) onChange('${' + e.target.value + '}');
                 }}
-                title="Valore scritto a mano o variabile di un contesto del progetto"
+                title="Usa una variabile di un contesto del progetto"
+                aria-label="Variabili dei contesti"
             >
-                <option value="__manual">Valore scritto a mano</option>
+                <option value="" hidden>
+                    {'{x}'}
+                </option>
                 {contexts.map(c => (
                     <optgroup key={c.id} label={c.name}>
                         {c.variables.map(v => (
@@ -281,14 +280,6 @@ function ProjectContextsBindable({
                     </optgroup>
                 ))}
             </select>
-            {ctx ? (
-                <div className="ctx-bound" title="Valore dell'ambiente in cui gira la pipeline">
-                    <span className="ctx-bound-token">{'${' + bound + '}'}</span>
-                    <span className="ctx-bound-hint">da {ctx.name}</span>
-                </div>
-            ) : (
-                children(value, onChange)
-            )}
         </div>
     );
 }

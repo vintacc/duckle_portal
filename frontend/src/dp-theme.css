@@ -111,3 +111,37 @@
 :root[data-dp] .properties-collapse-toggle {
     display: none;
 }
+
+/* Context variables: free text field with a small picker beside it. */
+:root[data-dp] .ctx-pick-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+}
+:root[data-dp] .ctx-pick-field {
+    flex: 1;
+    min-width: 0;
+}
+:root[data-dp] .ctx-pick-button {
+    flex: none;
+    width: 34px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    background: var(--bg-elevated);
+    color: var(--accent);
+    font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+    font-size: 12px;
+    text-align: center;
+    text-align-last: center;
+    appearance: none;
+    cursor: pointer;
+}
+:root[data-dp] .ctx-pick-button:hover {
+    background: var(--bg-2);
+}
+:root[data-dp] .ctx-pick-button:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+}

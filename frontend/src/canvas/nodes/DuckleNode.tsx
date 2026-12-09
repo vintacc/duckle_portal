@@ -94,9 +94,15 @@ export default function DuckleNode({ id, data, selected, type }: NodeProps<Duckl
     const needsConfig = useMemo(() => {
         if (!manifest) return false;
         const props = data.properties ?? {};
+        const ref = props['connectionRef'];
+        const hasConnection = typeof ref === 'string' && ref !== '';
         for (const section of manifest.sections) {
+            // Modified by Ethica System for DataPlatform: with a saved connection picked, the required fields of its
+            // block (host, database, ...) come from the connection at run time, as the properties panel already shows.
+            const fromConnection =
+                hasConnection && section.fields.some(f => f.key === 'connectionRef' && f.kind === 'connection-ref');
             for (const field of section.fields) {
-                if (!field.required) continue;
+                if (!field.required || fromConnection) continue;
                 const v = props[field.key];
                 if (v === undefined || v === null || v === '') return true;
                 if (Array.isArray(v) && v.length === 0) return true;
