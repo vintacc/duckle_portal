@@ -61,6 +61,11 @@
     display: none;
 }
 
+/* Node cards in the Portal's light blue: the light theme would make them white. */
+:root[data-dp][data-theme='light'] .node {
+    background: var(--bg-2);
+}
+
 :root[data-dp] .node.is-selected {
     box-shadow: 0 0 0 2px var(--accent), var(--shadow-1);
 }
