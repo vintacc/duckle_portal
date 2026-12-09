@@ -10,6 +10,7 @@
 
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { isWebBackend } from '../web-fs';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { isRtl, LANGUAGES, type LangCode } from './languages';
 
@@ -146,6 +147,8 @@ void i18n
     .use(initReactI18next)
     .init({
         resources: RESOURCES,
+        // Modified by Ethica System for DataPlatform: the web edition speaks the Portal's language.
+        ...(isWebBackend() ? { lng: 'it' } : {}),
         fallbackLng: 'en',
         supportedLngs: LANGUAGES.map(l => l.code),
         ns: ['common'],

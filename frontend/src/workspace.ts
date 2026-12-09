@@ -276,7 +276,9 @@ async function loadV2(path: string): Promise<WorkspaceState | null> {
             const payload = await readJsonIfExists(file);
             if (payload !== null) {
                 (item as { payload: unknown }).payload =
-                    itype === 'connection'
+                    // Modified by Ethica System for DataPlatform: in the web edition connections are managed by the Portal
+                    // and the editor key may not decrypt them: keep the stored payload as is.
+                    itype === 'connection' && !isWebBackend()
                         ? await decryptConnectionPayload(path, String((item as { id?: unknown }).id ?? ''), payload)
                         : payload;
             }
@@ -544,6 +546,8 @@ export async function saveItemPayload(
     if (!hasBackend()) return true;
     const dir = PAYLOAD_DIR_BY_TYPE[itemType];
     if (!dir) return true;
+    // Modified by Ethica System for DataPlatform: connections are read-only in the web edition (managed by the Portal).
+    if (itemType === 'connection' && isWebBackend()) return true;
     try {
         const folder = joinPath(path, dir);
         await ensureDir(folder);

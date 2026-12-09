@@ -442,6 +442,14 @@ export default function App() {
     // hydrated, so auto-save can't overwrite the server/disk files with empty
     // in-memory defaults. Pure browser (no backend) is ready immediately.
     const [workspaceReady, setWorkspaceReady] = useState<boolean>(!isInTauri() && !isWebBackend());
+    // Modified by Ethica System for DataPlatform: in the web edition the active context is always the project's own
+    // (same name as the project); there is no picker.
+    useEffect(() => {
+        if (!isWebBackend() || !workspaceReady) return;
+        const project = repo.find(i => i.type === 'project');
+        const ctx = repo.find(i => i.type === 'context' && i.name === project?.name);
+        if (ctx && ctx.id !== activeContextId) setActiveContextId(ctx.id);
+    }, [repo, workspaceReady, activeContextId]);
     // A structural workspace file (duckle.json / repository.json) failed to
     // parse - we stay un-ready so auto-save can't overwrite the good files,
     // and show a banner naming the file. `corruptFiles` holds per-item files
@@ -2712,7 +2720,7 @@ export default function App() {
 
     return (
         <RunStatusContext.Provider value={shownRunResult?.nodes ?? {}}>
-        <div className="app">
+        <div className="app" data-loading={isWebBackend() && !workspaceReady ? '' : undefined}>
             <WindowResizeHandles />
             <header
                 className="topbar"

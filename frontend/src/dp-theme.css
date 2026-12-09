@@ -88,3 +88,16 @@
 :root[data-dp] .brand-text {
     display: none;
 }
+
+/* No top bar: project, contexts, language and engine are set by the Portal. */
+:root[data-dp] {
+    --topbar-h: 0px;
+}
+:root[data-dp] .topbar {
+    display: none;
+}
+
+/* Hide the built-in sample canvas while the project loads. */
+:root[data-dp] .app[data-loading] {
+    visibility: hidden;
+}

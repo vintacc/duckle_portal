@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { Plug, Save, X } from 'lucide-react';
 import type { ConnectionKind, ConnectionPayload, RepoItem } from '../../repo-types';
 import { testConnection, type ConnectionTestResult } from '../../tauri-bridge';
+import { isWebBackend } from '../../web-fs';
 
 type Props = {
     item: RepoItem | null;
@@ -528,7 +529,9 @@ export default function ConnectionEditorModal({ item, onSave, onCancel }: Props)
                         type="button"
                         className="btn btn-primary"
                         onClick={handleSave}
-                        disabled={!canSave}
+                        // Modified by Ethica System for DataPlatform: read-only in the web edition, managed by the Portal.
+                        disabled={!canSave || isWebBackend()}
+                        title={isWebBackend() ? 'Le connessioni si modificano nel Portal' : undefined}
                     >
                         <Save size={13} />
                         Save
