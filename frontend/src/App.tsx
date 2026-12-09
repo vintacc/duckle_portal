@@ -618,6 +618,12 @@ export default function App() {
                     setWorkspaceLoadError(workspacePathState);
                     return;
                 }
+                // Modified by Ethica System for DataPlatform: the web edition never seeds samples. A project that does
+                // not load stops here, otherwise auto-save would write the in-memory orders_etl starter into it.
+                if (!state && isWebBackend()) {
+                    setWorkspaceLoadError(workspacePathState);
+                    return;
+                }
                 if (state) {
                     if (state.engine) setEngine(normalizeEngineId(state.engine));
                     if (state.pipelineData)

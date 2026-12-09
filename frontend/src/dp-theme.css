@@ -66,6 +66,13 @@
     background: var(--bg-2);
 }
 
+/* Small secondary texts on the light blue card: one step darker, they are 10-13px and shrink with the zoom. */
+:root[data-dp] .node .node-kind,
+:root[data-dp] .node .node-subtitle,
+:root[data-dp] .node .node-schema-badge {
+    color: var(--text-2);
+}
+
 :root[data-dp] .node.is-selected {
     box-shadow: 0 0 0 2px var(--accent), var(--shadow-1);
 }
@@ -102,9 +109,11 @@
     display: none;
 }
 
-/* Hide the built-in sample canvas while the project loads. */
+/* Hide the built-in sample canvas while the project loads. Opacity, not visibility: React Flow sets
+   visibility: visible on each node once measured, which showed the sample through a hidden parent. */
 :root[data-dp] .app[data-loading] {
-    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
 }
 
 /* No start screen and no manual save: the editor opens on the project and saves by itself. The panel closes from
