@@ -61,11 +61,6 @@
     display: none;
 }
 
-/* Node cards in the Portal's panna, like the panels. */
-:root[data-dp] .node {
-    background: var(--bg-1);
-}
-
 :root[data-dp] .node.is-selected {
     box-shadow: 0 0 0 2px var(--accent), var(--shadow-1);
 }
