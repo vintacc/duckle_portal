@@ -10357,3 +10357,16 @@ select.modal-select:focus {
     color: var(--danger);
     margin-bottom: 8px;
 }
+
+/* DataPlatform: Git panel docked as a tab of the left sidebar (web editor) */
+.left-sidebar-body > .git-panel {
+    position: static;
+    width: auto;
+    max-width: none;
+    flex: 1;
+    min-height: 0;
+    border-left: 0;
+    box-shadow: none;
+    animation: none;
+    z-index: auto;
+}

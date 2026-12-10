@@ -411,6 +411,7 @@ export default function App() {
     const [showGitPanel, setShowGitPanel] = useState(false);
     // DataPlatform: senza «Collabora» il server spegne Git (404 sui comandi Git) e il pulsante sparisce
     const [webGit, setWebGit] = useState(true);
+    const [gitRequest, setGitRequest] = useState(0);
     useEffect(() => {
         if (isTauri()) return;
         fetch('api/cmd/workspace_git_status', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
@@ -2862,7 +2863,7 @@ export default function App() {
                 >
                     <SettingsIcon size={14} />
                 </button>
-                {webGit && <button
+                {webGit && isTauri() && <button
                     type="button"
                     className="topbar-theme-toggle"
                     data-tour="git"
@@ -3012,7 +3013,7 @@ export default function App() {
                     openTrust: () => setShowTrust(true),
                     openCatalog: () => setShowCatalog(true),
                     openConnections: () => handleNewConnection('connections'),
-                    openGit: () => setShowGitPanel(true),
+                    openGit: () => isTauri() ? setShowGitPanel(true) : setGitRequest(n => n + 1),
                     openSettings: () => setShowSettings(true),
                 }}
             />
@@ -3043,6 +3044,10 @@ export default function App() {
                     onBuildPipeline={handleBuildPipeline}
                     onDocumentPipeline={id => void handleDocumentPipeline(id)}
                     onDeployPipeline={isInTauri() ? setDeployModalPipelineId : undefined}
+                    gitPanel={webGit && workspacePathState && !isTauri() ? (
+                        <GitPanel workspacePath={workspacePathState} onFilesChanged={handleReloadWorkspace} />
+                    ) : undefined}
+                    gitRequest={gitRequest}
                 />
                 <section className="canvas-shell" data-tour="canvas">
                     <EditorHeader
@@ -3209,7 +3214,7 @@ export default function App() {
                 />
             ) : null}
 
-            {showGitPanel && webGit && workspacePathState ? (
+            {showGitPanel && webGit && workspacePathState && isTauri() ? (
                 <GitPanel
                     workspacePath={workspacePathState}
                     onClose={() => setShowGitPanel(false)}

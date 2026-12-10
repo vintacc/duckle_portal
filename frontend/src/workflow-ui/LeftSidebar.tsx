@@ -1,11 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Boxes, FolderTree } from 'lucide-react';
+import { Boxes, FolderTree, GitBranch } from 'lucide-react';
 import Palette from './Palette';
 import ProjectTree from './ProjectTree';
 import type { RepoItem } from '../repo-types';
 
-type SideTab = 'project' | 'palette';
+type SideTab = 'project' | 'palette' | 'git';
 
 type Props = {
     repoItems: RepoItem[];
@@ -33,6 +33,10 @@ type Props = {
     onBuildPipeline: (id: string) => void;
     onDocumentPipeline: (id: string) => void;
     onDeployPipeline?: (id: string) => void;
+    /** DataPlatform: Git panel shown as a third tab (web editor with «Collabora» only). */
+    gitPanel?: ReactNode;
+    /** Bumped to switch to the Git tab (e.g. from the home launcher). */
+    gitRequest?: number;
 };
 
 export default function LeftSidebar({
@@ -60,9 +64,12 @@ export default function LeftSidebar({
     onBuildPipeline,
     onDocumentPipeline,
     onDeployPipeline,
+    gitPanel,
+    gitRequest,
 }: Props) {
     const { t } = useTranslation();
     const [tab, setTab] = useState<SideTab>('palette');
+    useEffect(() => { if (gitRequest) setTab('git'); }, [gitRequest]);
 
     return (
         <aside className="left-sidebar" data-tour="palette">
@@ -87,9 +94,23 @@ export default function LeftSidebar({
                     <Boxes className="left-sidebar-tab-icon" size={13} aria-hidden="true" />
                     {t('sidebar.components')}
                 </button>
+                {gitPanel ? (
+                    <button
+                        type="button"
+                        role="tab"
+                        aria-selected={tab === 'git'}
+                        className="left-sidebar-tab"
+                        onClick={() => setTab('git')}
+                    >
+                        <GitBranch className="left-sidebar-tab-icon" size={13} aria-hidden="true" />
+                        Git
+                    </button>
+                ) : null}
             </div>
             <div className="left-sidebar-body">
-                {tab === 'palette' ? (
+                {tab === 'git' && gitPanel ? (
+                    gitPanel
+                ) : tab === 'palette' ? (
                     <Palette />
                 ) : (
                     <ProjectTree

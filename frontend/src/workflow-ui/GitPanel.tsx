@@ -33,7 +33,8 @@ import { gitActionRewritesFiles } from '../git-actions';
 
 type Props = {
     workspacePath: string;
-    onClose: () => void;
+    /** Undefined when the panel is docked in the left sidebar: no close button, no Esc. */
+    onClose?: () => void;
     /** Git rewrote workspace files; the editor reloads them from disk. */
     onFilesChanged?: () => void;
 };
@@ -80,6 +81,7 @@ export default function GitPanel({ workspacePath, onClose, onFilesChanged }: Pro
 
     // Esc closes the panel.
     useEffect(() => {
+        if (!onClose) return;
         const h = (e: KeyboardEvent) => {
             if (e.key === 'Escape') onClose();
         };
@@ -194,7 +196,7 @@ export default function GitPanel({ workspacePath, onClose, onFilesChanged }: Pro
                     >
                         {loading ? <Loader2 size={12} className="spin" /> : <RefreshCw size={12} />}
                     </button>
-                    <button
+                    {onClose && <button
                         type="button"
                         className="git-panel-icon-btn"
                         onClick={onClose}
@@ -202,7 +204,7 @@ export default function GitPanel({ workspacePath, onClose, onFilesChanged }: Pro
                         aria-label="Close"
                     >
                         <X size={12} />
-                    </button>
+                    </button>}
                 </div>
             </header>
 
