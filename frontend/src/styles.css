@@ -10370,3 +10370,10 @@ select.modal-select:focus {
     animation: none;
     z-index: auto;
 }
+
+/* DataPlatform: three tabs (Progetto, Componenti, Git) fit the sidebar */
+.left-sidebar-tab {
+    text-transform: none;
+    letter-spacing: 0;
+    gap: 5px;
+}
