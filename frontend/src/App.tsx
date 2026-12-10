@@ -2305,6 +2305,18 @@ export default function App() {
         window.history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
     }, [workspaceReady, handleOpenPipeline]);
 
+    // Modified by Ethica System for DataPlatform: the Portal shows the editor in a frame and opens another pipeline of the
+    // same project as a tab, without reloading the editor. Only messages from the Portal's own origin.
+    useEffect(() => {
+        if (!isWebBackend()) return;
+        const onMessage = (e: MessageEvent) => {
+            if (e.origin !== window.location.origin || e.data?.type !== 'dp-open-pipeline') return;
+            if (typeof e.data.id === 'string') handleOpenPipeline(e.data.id);
+        };
+        window.addEventListener('message', onMessage);
+        return () => window.removeEventListener('message', onMessage);
+    }, [handleOpenPipeline]);
+
     const handleNewFolderInRepo = useCallback(
         (parentId: string) => {
             const id = freshId('f');
