@@ -1,0 +1,10 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [
+      "website/**",
+      "frontend/dist-web/**"
+    ],
+    "ignoreValues": []
+  }
+}
