@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { isWebBackend } from '../web-fs';
 import { useTranslation } from 'react-i18next';
 import { Boxes, FolderTree, GitBranch } from 'lucide-react';
 import Palette from './Palette';
@@ -68,7 +69,8 @@ export default function LeftSidebar({
     gitRequest,
 }: Props) {
     const { t } = useTranslation();
-    const [tab, setTab] = useState<SideTab>('palette');
+    // Modified by Ethica System for DataPlatform: the web editor opens on the project tree, the desktop on the components.
+    const [tab, setTab] = useState<SideTab>(isWebBackend() ? 'project' : 'palette');
     useEffect(() => { if (gitRequest) setTab('git'); }, [gitRequest]);
 
     return (
