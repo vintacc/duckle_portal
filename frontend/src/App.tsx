@@ -53,7 +53,7 @@ import GitPanel from './workflow-ui/GitPanel';
 import { isTauri } from './tauri-dialog';
 import WindowControls from './workflow-ui/WindowControls';
 import WindowResizeHandles from './workflow-ui/WindowResizeHandles';
-import { engineStatus, seedSampleWorkspace, importJobFile, externalComponents } from './tauri-bridge';
+import { engineStatus, seedSampleWorkspace, importJobFile, externalComponents, workspaceGitPull } from './tauri-bridge';
 import ImportReportModal, { type ImportReport } from './workflow-ui/ImportReportModal';
 import HomeLauncher from './workflow-ui/HomeLauncher';
 import { copyText, saveTextFile } from './tauri-io';
@@ -2292,31 +2292,48 @@ export default function App() {
         [repo],
     );
 
-    // Modified by Ethica System for DataPlatform: the Portal opens the web editor with ?pipeline=<id> (open that pipeline as
-    // the active tab). Done once, when the workspace is loaded; the parameter is then dropped from the URL. An unknown id
-    // is ignored: the editor shows its normal view.
+    // Modified by Ethica System for DataPlatform: the Portal opens the web editor with ?pipeline=<id> (dropped from the URL)
+    // or, with the editor already in its frame, with a 'dp-open-pipeline' message: that pipeline becomes the active tab.
+    // If the working copy does not have it yet (published to Development after the last Pull), the editor runs the same Pull
+    // as the Git panel once, reloads the workspace and opens it (D131). Pull failed or id still unknown: the normal view.
+    const pendingOpen = useRef<{ id: string; pulled: boolean; pulling?: boolean } | null>(null);
+    const [openNonce, setOpenNonce] = useState(0);
+    const requestOpen = useCallback((id: string) => { pendingOpen.current = { id, pulled: false }; setOpenNonce(n => n + 1); }, []);
     useEffect(() => {
         if (!workspaceReady || !isWebBackend()) return;
         const q = new URLSearchParams(window.location.search);
         const pipeline = q.get('pipeline');
         if (pipeline === null) return;
-        handleOpenPipeline(pipeline);
         q.delete('pipeline');
         const rest = q.toString();
         window.history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
-    }, [workspaceReady, handleOpenPipeline]);
+        requestOpen(pipeline);
+    }, [workspaceReady, requestOpen]);
+    useEffect(() => {
+        const p = pendingOpen.current;
+        if (!p || p.pulling || !workspaceReady || !isWebBackend()) return;      // during the Pull: wait for the reload
+        if (repo.some(i => i.id === p.id && i.type === 'pipeline') || p.pulled || !workspacePathState) {
+            pendingOpen.current = null;
+            handleOpenPipeline(p.id);
+            return;
+        }
+        p.pulled = p.pulling = true;
+        workspaceGitPull(workspacePathState).then(
+            () => { p.pulling = false; handleReloadWorkspace(); },
+            () => { pendingOpen.current = null; },
+        );
+    }, [workspaceReady, repo, openNonce, workspacePathState, handleOpenPipeline, handleReloadWorkspace]);
 
-    // Modified by Ethica System for DataPlatform: the Portal shows the editor in a frame and opens another pipeline of the
-    // same project as a tab, without reloading the editor. Only messages from the Portal's own origin.
+    // Modified by Ethica System for DataPlatform: only messages from the Portal's own origin.
     useEffect(() => {
         if (!isWebBackend()) return;
         const onMessage = (e: MessageEvent) => {
             if (e.origin !== window.location.origin || e.data?.type !== 'dp-open-pipeline') return;
-            if (typeof e.data.id === 'string') handleOpenPipeline(e.data.id);
+            if (typeof e.data.id === 'string') requestOpen(e.data.id);
         };
         window.addEventListener('message', onMessage);
         return () => window.removeEventListener('message', onMessage);
-    }, [handleOpenPipeline]);
+    }, [requestOpen]);
 
     const handleNewFolderInRepo = useCallback(
         (parentId: string) => {
