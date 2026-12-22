@@ -140,6 +140,11 @@
     fill: #e0dbcd;
 }
 
+/* D202: every other item in the tree has the pipelines' dark grey, not the node kind colours. */
+:root[data-dp] :is(.repo-icon-connection, .repo-icon-context, .repo-icon-routine, .repo-icon-doc) {
+    color: var(--kind-transform);
+}
+
 /* Pipeline names are names, not code. */
 :root[data-dp] .repo-node.is-pipeline {
     font-family: inherit;
