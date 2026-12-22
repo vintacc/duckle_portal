@@ -10,6 +10,7 @@
     --bg-elevated: #ffffff;
     --border: #e5e5e5;
     --border-strong: #d4d4d4;
+    --border-2: #d4d4d4; /* used by some dialogs, defined nowhere upstream: they fell back to black */
     --border-bright: #bfbfbf;
 
     --text-1: #1f1f1f;
@@ -78,6 +79,18 @@
 :root[data-dp][data-theme='light'] .engine-option[aria-selected='true'] {
     background: var(--dp-sel);
     color: var(--text-1);
+}
+
+/* Mapper: ports and columns already used, in the selection colour; tips in the hover one. */
+:root[data-dp][data-theme='light'] :is(.mapper-input-port-name, .mapper-input-col.is-used) {
+    background: var(--dp-sel);
+}
+:root[data-dp][data-theme='light'] .mapper-output-row.is-focused {
+    background: var(--dp-hover);
+}
+:root[data-dp][data-theme='light'] .modal-tip {
+    background: var(--dp-hover);
+    border-color: transparent;
 }
 
 /* Buttons and fields without a font of their own fell back to the browser default. :where keeps the code ones monospace. */

@@ -290,14 +290,14 @@ export function SettingsModal({
         ...btn,
         background: 'var(--accent, #ff7a45)',
         borderColor: 'var(--accent, #ff7a45)',
-        color: '#0a0a0a',
+        color: 'var(--btn-primary-fg, #0a0a0a)',
     };
     const aiInput: React.CSSProperties = {
         width: '100%',
         padding: '8px 10px',
         borderRadius: 8,
         border: '1px solid var(--border-2, #2a2a2a)',
-        background: 'var(--bg-1, #14161c)',
+        background: 'var(--dp-field, var(--bg-1, #14161c))',
         color: 'inherit',
         boxSizing: 'border-box',
     };
