@@ -28,7 +28,7 @@
     --accent-glow: rgba(0, 59, 116, 0.18);
     --gradient-brand: linear-gradient(135deg, #003b74, #1b578a);
 
-    /* Orange stays a mark only: the logo glyph. */
+    /* Orange stays a mark only: the logo glyph and the line under the open tab. */
     --logo-disc: #ffffff;
     --logo-glyph: #ef4d0b;
     --logo-ring: rgba(0, 29, 62, 0.12);
@@ -87,6 +87,25 @@
 /* The field gives way to its button: the panel must not scroll sideways. */
 :root[data-dp] .git-panel-row .git-panel-input {
     min-width: 0;
+}
+
+/* Open tab: orange line, as in the Portal. */
+:root[data-dp] :is(.left-sidebar-tab, .tab, .properties-tab, .bottom-panel-tab)[aria-selected='true'] {
+    border-bottom-color: #ef4d0b;
+}
+
+/* The row scrolls, so it clipped the line under the tab; tighter tabs, so all five fit in Inter. */
+:root[data-dp] .properties-tab {
+    margin-bottom: 0;
+    padding-inline: 6px;
+}
+
+/* D201: folders in the Portal's cream (--folder), with a darker outline to stand out on the cream panel. */
+:root[data-dp] .repo-icon-folder {
+    color: #8f8468;
+}
+:root[data-dp] .repo-icon-folder svg {
+    fill: #e0dbcd;
 }
 
 /* Pipeline names are names, not code. */
