@@ -80,8 +80,8 @@
     color: var(--text-1);
 }
 
-/* Buttons without a font of their own fell back to the browser default. :where keeps the code ones monospace. */
-:where(:root[data-dp]) button {
+/* Buttons and fields without a font of their own fell back to the browser default. :where keeps the code ones monospace. */
+:where(:root[data-dp]) :is(button, input, select, textarea) {
     font-family: inherit;
 }
 
