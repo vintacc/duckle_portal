@@ -45,6 +45,7 @@
     /* Same values as --sel and --tint in the Portal. */
     --dp-sel: #dbe7f5;
     --dp-hover: rgb(40 120 210 / 0.11);
+    --dp-field: #ffffff;
 
     --radius-sm: 4px;
     --radius: 4px;
@@ -82,6 +83,29 @@
 /* Buttons without a font of their own fell back to the browser default. :where keeps the code ones monospace. */
 :where(:root[data-dp]) button {
     font-family: inherit;
+}
+
+/* Fields on the cream panels are white, as in the Portal; on focus only the border darkens. Rows that hold
+   borderless fields (filter conditions, schema) are white as a whole. Read-only values stay cream. */
+:root[data-dp][data-theme='light'] .properties :is(.field-input:not(.field-warning), .filter-condition, .schema-table, .field-expression, .code-editor-host),
+:root[data-dp][data-theme='light'] :is(.git-panel-input, .git-panel-textarea) {
+    background-color: var(--dp-field);
+    border-color: var(--border-strong);
+}
+:root[data-dp][data-theme='light'] .properties .field-input:focus,
+:root[data-dp][data-theme='light'] :is(.git-panel-input, .git-panel-textarea):focus {
+    border-color: var(--text-3);
+    box-shadow: none;
+}
+:root[data-dp][data-theme='light'] .properties .schema-input:hover {
+    background-color: var(--dp-hover);
+}
+:root[data-dp][data-theme='light'] .properties .schema-input:focus {
+    background-color: var(--dp-field);
+    border-color: var(--text-3);
+}
+:root[data-dp][data-theme='light'] .properties :is(.field-readonly, .field-input:disabled, :is(input, textarea).field-input:read-only) {
+    background-color: var(--bg-1);
 }
 
 /* The field gives way to its button: the panel must not scroll sideways. */

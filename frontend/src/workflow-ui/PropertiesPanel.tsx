@@ -605,15 +605,7 @@ export default function PropertiesPanel({
                                     placeholder={selected.id}
                                     spellCheck={false}
                                     autoComplete="off"
-                                    style={{
-                                        width: '100%',
-                                        padding: '8px 10px',
-                                        borderRadius: 8,
-                                        border: '1px solid var(--border)',
-                                        background: 'var(--bg-1)',
-                                        color: 'inherit',
-                                        boxSizing: 'border-box',
-                                    }}
+                                    className="field-input"
                                 />
                                 <p style={{ margin: '4px 0 0', fontSize: '0.8462rem', color: 'var(--text-3)' }}>
                                     {t('properties.sqlNameHelp', {
