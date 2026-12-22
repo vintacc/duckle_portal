@@ -85,26 +85,34 @@
     font-family: inherit;
 }
 
-/* Fields on the cream panels are white, as in the Portal; on focus only the border darkens. Rows that hold
-   borderless fields (filter conditions, schema) are white as a whole. Read-only values stay cream. */
-:root[data-dp][data-theme='light'] .properties :is(.field-input:not(.field-warning), .filter-condition, .schema-table, .field-expression, .code-editor-host),
-:root[data-dp][data-theme='light'] :is(.git-panel-input, .git-panel-textarea) {
+/* Fields on the cream panels and dialogs are white, as in the Portal; on focus only the border darkens. Boxes that hold
+   borderless fields (filter conditions, schema, context, mapper) are white as a whole. Read-only values stay cream. */
+:root[data-dp][data-theme='light'] :is(.field-input:not(.field-warning), .modal-input, .git-panel-input, .git-panel-textarea, .mapper-expression, .mapper-filter-input,
+    .acct-label input, .dive-field input, .dive-field textarea, .catalog-form textarea, .setup-input, .sw-input, .chat-panel-input,
+    .geo-col-select, .geo-limit input,
+    .filter-condition, .schema-table, .ctx-table, .mapper-output-table, .mapper-join, .field-expression, .code-editor-host, .catalog-search) {
     background-color: var(--dp-field);
     border-color: var(--border-strong);
 }
-:root[data-dp][data-theme='light'] .properties .field-input:focus,
-:root[data-dp][data-theme='light'] :is(.git-panel-input, .git-panel-textarea):focus {
+:root[data-dp][data-theme='light'] :is(.field-input:not(.field-warning), .modal-input, .git-panel-input, .git-panel-textarea, .mapper-expression, .mapper-filter-input,
+    .acct-label input, .dive-field input, .dive-field textarea, .catalog-form textarea, .setup-input, .sw-input, .chat-panel-input,
+    .geo-col-select, .geo-limit input):focus,
+:root[data-dp][data-theme='light'] .catalog-search:focus-within {
     border-color: var(--text-3);
+    outline: none;
     box-shadow: none;
 }
-:root[data-dp][data-theme='light'] .properties .schema-input:hover {
+:root[data-dp][data-theme='light'] .catalog-search input:focus {
+    box-shadow: none;
+}
+:root[data-dp][data-theme='light'] .schema-input:hover {
     background-color: var(--dp-hover);
 }
-:root[data-dp][data-theme='light'] .properties .schema-input:focus {
+:root[data-dp][data-theme='light'] .schema-input:focus {
     background-color: var(--dp-field);
     border-color: var(--text-3);
 }
-:root[data-dp][data-theme='light'] .properties :is(.field-readonly, .field-input:disabled, :is(input, textarea).field-input:read-only) {
+:root[data-dp][data-theme='light'] :is(.field-readonly, .field-input:disabled, .modal-input:disabled, :is(input, textarea):is(.field-input, .modal-input):read-only) {
     background-color: var(--bg-1);
 }
 
