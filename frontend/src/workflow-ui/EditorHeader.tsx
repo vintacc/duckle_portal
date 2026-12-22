@@ -14,11 +14,11 @@ import {
     Server,
     Square,
     Upload,
-    Workflow,
     X,
     Zap,
     Home,
 } from 'lucide-react';
+import PipelineIcon from './PipelineIcon';
 
 export type Job = {
     id: string;
@@ -120,7 +120,7 @@ export default function EditorHeader({
                                 className="job-tab-button"
                                 onClick={() => onSelectJob(job.id)}
                             >
-                                <Workflow size={12} className="job-tab-icon" aria-hidden="true" />
+                                <PipelineIcon size={12} className="job-tab-icon" />
                                 <span className="job-tab-name">{job.name}</span>
                                 {job.dirty ? (
                                     <span

@@ -20,11 +20,11 @@ import {
     Trash2,
     Upload,
     Variable,
-    Workflow,
     ArrowUpRight,
 } from 'lucide-react';
 import type { RepoItem, RepoItemType } from '../repo-types';
 import { useContextMenu, type MenuItem } from './ContextMenu';
+import PipelineIcon from './PipelineIcon';
 
 const ICON_SIZE = 14;
 
@@ -86,7 +86,7 @@ function TypeIcon({ type, isOpen }: { type: RepoItemType; isOpen: boolean }) {
         case 'folder':
             return isOpen ? <FolderOpen size={size} /> : <Folder size={size} />;
         case 'pipeline':
-            return <Workflow size={size} />;
+            return <PipelineIcon size={size} />;
         case 'connection':
             return <Plug size={size} />;
         case 'context':

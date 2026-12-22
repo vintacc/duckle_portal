@@ -1,5 +1,5 @@
 import { useContext, useMemo } from 'react';
-import { Workflow } from 'lucide-react';
+import PipelineIcon from '../PipelineIcon';
 import type { Field } from './types';
 import { FieldContext } from './FieldContext';
 
@@ -26,7 +26,7 @@ export function PipelineRefField({ value, onChange }: Props) {
     if (pipelines.length === 0) {
         return (
             <div className="field-ref-empty">
-                <Workflow size={12} />
+                <PipelineIcon size={12} />
                 <span>
                     No pipelines in this workspace yet. Create one in the{' '}
                     <b>Pipelines</b> folder.
