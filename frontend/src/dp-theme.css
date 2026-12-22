@@ -42,6 +42,10 @@
     --shadow-glow: none;
     --focus-ring: 0 0 0 3px rgba(0, 59, 116, 0.25);
 
+    /* Same values as --sel and --tint in the Portal. */
+    --dp-sel: #dbe7f5;
+    --dp-hover: rgb(40 120 210 / 0.11);
+
     --radius-sm: 4px;
     --radius: 4px;
     --radius-lg: 8px;
@@ -52,13 +56,37 @@
 :root[data-dp] html,
 :root[data-dp] #root {
     background: var(--bg-0);
-    font-family: 'Source Sans 3 Variable', 'Source Sans 3', ui-sans-serif, system-ui, 'Segoe UI', Arial, sans-serif;
+    font-family: 'Inter Variable', Inter, system-ui, Arial, sans-serif;
     font-feature-settings: normal;
     letter-spacing: normal;
 }
 
 :root[data-dp] .topbar::after {
     display: none;
+}
+
+/* Chosen and hovered items: the Portal's light blue (D200), dark text. */
+:root[data-dp][data-theme='light'] :is(.repo-node, .job-tab, .engine-option, .palette-component, .modal-recent-item, .fb-row, .catalog-row, .quick-add-row, .context-menu-item, .connection-picker-item, .toolbar-more-item):hover:not(.is-disabled, .is-danger) {
+    background: var(--dp-hover);
+}
+:root[data-dp][data-theme='light'] :is(.repo-node, .job-tab, .modal-recent-item, .fb-row, .catalog-row, .quick-add-row, .template-card, .filter-mode, .schedule-mode-button).is-active,
+:root[data-dp][data-theme='light'] :is(.preview-table, .bottom-preview-table, .dive-table) tr.is-selected td,
+:root[data-dp][data-theme='light'] .catalog-row.is-selected,
+:root[data-dp][data-theme='light'] .sql-completions li.is-active,
+:root[data-dp][data-theme='light'] .engine-option[aria-selected='true'] {
+    background: var(--dp-sel);
+    color: var(--text-1);
+}
+
+/* Buttons without a font of their own fell back to the browser default. :where keeps the code ones monospace. */
+:where(:root[data-dp]) button {
+    font-family: inherit;
+}
+
+/* Pipeline names are names, not code. */
+:root[data-dp] .repo-node.is-pipeline {
+    font-family: inherit;
+    font-size: 0.9231rem;
 }
 
 /* Node cards in the Portal's light blue: the light theme would make them white. */

@@ -4,7 +4,7 @@ import { isTauri } from './tauri-dialog';
 // Global UI font size, persisted locally (like the theme / Dives toggle) and
 // applied by setting the --app-font-size CSS variable on the root element. All
 // inheriting UI text scales from this. Bounded so the layout stays usable.
-// Modified by Ethica System for DataPlatform: 14px in the web edition, the Portal's body size (Source Sans 3 runs small).
+// Modified by Ethica System for DataPlatform: 14px in the web edition, the Portal's text size (same font, Inter).
 export const DEFAULT_FONT_SIZE = isTauri() ? 13 : 14;
 export const MIN_FONT_SIZE = 11;
 export const MAX_FONT_SIZE = 18;

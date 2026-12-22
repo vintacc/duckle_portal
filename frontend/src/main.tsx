@@ -8,7 +8,6 @@ import { ThemeProvider } from './theme';
 import { isTauri } from './tauri-dialog';
 import { applyFontSize, getFontSize } from './font-size';
 import './styles.css';
-import '@fontsource-variable/source-sans-3/wght.css';
 import './dp-theme.css';
 
 // Modified by Ethica System for DataPlatform: in the editor opened from the Portal (web build) the user lands on the
