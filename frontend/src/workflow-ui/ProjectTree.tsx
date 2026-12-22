@@ -137,9 +137,8 @@ export default function ProjectTree(props: Props) {
         return null;
     };
 
-    const [expanded, setExpanded] = useState<Set<string>>(
-        () => new Set(items.filter(i => i.type === 'project' || i.type === 'folder').map(i => i.id)),
-    );
+    // Closed containers, so folders that arrive later (load, Pull) start open like the others.
+    const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
     const [renamingId, setRenamingId] = useState<string | null>(null);
     const [draftName, setDraftName] = useState('');
     // Id of the container currently highlighted as a drag-and-drop target.
@@ -186,6 +185,9 @@ export default function ProjectTree(props: Props) {
             list.sort((a, b) => {
                 const folderFirst = (b.type === 'folder' ? 1 : 0) - (a.type === 'folder' ? 1 : 0);
                 if (folderFirst !== 0) return folderFirst;
+                // DataPlatform (D186): pipelines first, like the Portal; connections and contexts below.
+                const pipelinesFirst = (b.id === 'pipelines' ? 1 : 0) - (a.id === 'pipelines' ? 1 : 0);
+                if (pipelinesFirst !== 0) return pipelinesFirst;
                 return a.name.localeCompare(b.name);
             });
         }
@@ -211,7 +213,7 @@ export default function ProjectTree(props: Props) {
     const cancelRename = () => setRenamingId(null);
 
     const toggle = (id: string) => {
-        setExpanded(s => {
+        setCollapsed(s => {
             const next = new Set(s);
             if (next.has(id)) next.delete(id);
             else next.add(id);
@@ -422,7 +424,7 @@ export default function ProjectTree(props: Props) {
 
     const renderNode = (item: RepoItem, depth: number): React.ReactNode => {
         const isContainer = item.type === 'project' || item.type === 'folder';
-        const isExpanded = isContainer ? expanded.has(item.id) : false;
+        const isExpanded = isContainer ? !collapsed.has(item.id) : false;
         const children = childrenOf.get(item.id) ?? [];
         const isActive = item.type === 'pipeline' && item.id === activeJobId;
         const isOpen = item.type === 'pipeline' && openJobIds.has(item.id);
@@ -503,7 +505,7 @@ export default function ProjectTree(props: Props) {
                                   setDropTargetId(null);
                                   if (id && canDropInto(id, item.id)) {
                                       onMove(id, item.id);
-                                      if (!expanded.has(item.id)) toggle(item.id);
+                                      if (collapsed.has(item.id)) toggle(item.id);
                                   }
                               }
                             : undefined

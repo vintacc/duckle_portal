@@ -53,7 +53,7 @@ import GitPanel from './workflow-ui/GitPanel';
 import { isTauri } from './tauri-dialog';
 import WindowControls from './workflow-ui/WindowControls';
 import WindowResizeHandles from './workflow-ui/WindowResizeHandles';
-import { engineStatus, seedSampleWorkspace, importJobFile, externalComponents, workspaceGitPull } from './tauri-bridge';
+import { engineStatus, seedSampleWorkspace, importJobFile, externalComponents, workspaceGitPull, workspaceGitStatus } from './tauri-bridge';
 import ImportReportModal, { type ImportReport } from './workflow-ui/ImportReportModal';
 import HomeLauncher from './workflow-ui/HomeLauncher';
 import { copyText, saveTextFile } from './tauri-io';
@@ -2294,16 +2294,28 @@ export default function App() {
 
     // Modified by Ethica System for DataPlatform: the Portal opens the web editor with ?pipeline=<id> (dropped from the URL)
     // or, with the editor already in its frame, with a 'dp-open-pipeline' message: that pipeline becomes the active tab.
-    // If the working copy does not have it yet (published to Development after the last Pull), the editor runs the same Pull
-    // as the Git panel once, reloads the workspace and opens it (D131). Pull failed or id still unknown: the normal view.
-    const pendingOpen = useRef<{ id: string; pulled: boolean; pulling?: boolean } | null>(null);
+    // At every opening the editor first runs the same Pull as the Git panel, so the tree has the folders the Portal shows
+    // (D131, D186). It is fast-forward only: Git refuses it when it would touch the user's own work, the copy stays as it is
+    // and the project tree says how many changes are missing. An id still unknown is ignored: the normal view.
+    const pendingOpen = useRef<{ id: string | null; pulled: boolean; pulling?: boolean } | null>(null);
+    const [gitBehind, setGitBehind] = useState(0);
+    const readBehind = useCallback(async () => {
+        if (isWebBackend()) setGitBehind((await workspaceGitStatus(workspacePathState ?? ''))?.behind ?? 0);
+    }, [workspacePathState]);
+    useEffect(() => { if (workspaceReady) void readBehind(); }, [workspaceReady, readBehind]);
+    const firstOpen = useRef(true);
     const [openNonce, setOpenNonce] = useState(0);
-    const requestOpen = useCallback((id: string) => { pendingOpen.current = { id, pulled: false }; setOpenNonce(n => n + 1); }, []);
+    const requestOpen = useCallback((id: string | null) => { pendingOpen.current = { id, pulled: false }; setOpenNonce(n => n + 1); }, []);
     useEffect(() => {
         if (!workspaceReady || !isWebBackend()) return;
         const q = new URLSearchParams(window.location.search);
         const pipeline = q.get('pipeline');
-        if (pipeline === null) return;
+        if (pipeline === null) {
+            if (firstOpen.current) requestOpen(null);
+            firstOpen.current = false;
+            return;
+        }
+        firstOpen.current = false;
         q.delete('pipeline');
         const rest = q.toString();
         window.history.replaceState(null, '', window.location.pathname + (rest ? '?' + rest : '') + window.location.hash);
@@ -2312,17 +2324,21 @@ export default function App() {
     useEffect(() => {
         const p = pendingOpen.current;
         if (!p || p.pulling || !workspaceReady || !isWebBackend()) return;      // during the Pull: wait for the reload
-        if (repo.some(i => i.id === p.id && i.type === 'pipeline') || p.pulled || !workspacePathState) {
+        if (p.pulled || !workspacePathState || isRunning) {                     // never reload the files under a run
             pendingOpen.current = null;
-            handleOpenPipeline(p.id);
+            if (p.id) handleOpenPipeline(p.id);
             return;
         }
         p.pulled = p.pulling = true;
-        workspaceGitPull(workspacePathState).then(
-            () => { p.pulling = false; handleReloadWorkspace(); },
-            () => { pendingOpen.current = null; },
-        );
-    }, [workspaceReady, repo, openNonce, workspacePathState, handleOpenPipeline, handleReloadWorkspace]);
+        workspaceGitPull(workspacePathState)
+            .then(out => /[0-9a-f]{7,}\.\.[0-9a-f]{7,}/.test(out), () => false)  // "Updating a1b2c3d..e4f5a6b": files changed
+            .then(changed => {
+                p.pulling = false;
+                if (changed) { handleReloadWorkspace(); return; }
+                void readBehind();
+                setOpenNonce(n => n + 1);
+            });
+    }, [workspaceReady, repo, openNonce, workspacePathState, isRunning, handleOpenPipeline, handleReloadWorkspace, readBehind]);
 
     // Modified by Ethica System for DataPlatform: only messages from the Portal's own origin.
     useEffect(() => {
@@ -3065,6 +3081,7 @@ export default function App() {
                         <GitPanel workspacePath={workspacePathState} onFilesChanged={handleReloadWorkspace} />
                     ) : undefined}
                     gitRequest={gitRequest}
+                    gitBehind={gitBehind}
                 />
                 <section className="canvas-shell" data-tour="canvas">
                     <EditorHeader

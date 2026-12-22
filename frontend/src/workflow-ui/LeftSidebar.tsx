@@ -38,6 +38,8 @@ type Props = {
     gitPanel?: ReactNode;
     /** Bumped to switch to the Git tab (e.g. from the home launcher). */
     gitRequest?: number;
+    /** DataPlatform (D186): changes published to Development that the working copy could not receive. */
+    gitBehind?: number;
 };
 
 export default function LeftSidebar({
@@ -67,6 +69,7 @@ export default function LeftSidebar({
     onDeployPipeline,
     gitPanel,
     gitRequest,
+    gitBehind = 0,
 }: Props) {
     const { t } = useTranslation();
     // Modified by Ethica System for DataPlatform: the web editor opens on the project tree, the desktop on the components.
@@ -114,7 +117,13 @@ export default function LeftSidebar({
                     gitPanel
                 ) : tab === 'palette' ? (
                     <Palette />
-                ) : (
+                ) : (<>
+                    {gitPanel && gitBehind > 0 ? (
+                        <p className="repo-behind" role="status">
+                            {t('sidebar.behind', { count: gitBehind })}{' '}
+                            <button type="button" onClick={() => setTab('git')}>{t('sidebar.behindOpen')}</button>
+                        </p>
+                    ) : null}
                     <ProjectTree
                         items={repoItems}
                         activeJobId={activeJobId}
@@ -141,7 +150,7 @@ export default function LeftSidebar({
                         onDocumentPipeline={onDocumentPipeline}
                         onDeployPipeline={onDeployPipeline}
                     />
-                )}
+                </>)}
             </div>
         </aside>
     );

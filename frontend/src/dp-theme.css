@@ -159,3 +159,24 @@
     outline: none;
     box-shadow: var(--focus-ring);
 }
+/* D186: changes the working copy could not receive, above the project tree */
+.repo-behind {
+    margin: 0;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 0.8462rem;
+    line-height: 1.45;
+}
+.repo-behind button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--accent);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+.repo-behind button:hover {
+    text-decoration: underline;
+}

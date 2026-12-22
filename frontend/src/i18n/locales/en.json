@@ -18,7 +18,10 @@
     "project": "Project",
     "components": "Components",
     "importJob": "Talend",
-    "importJobTitle": "Import a Talend .item job"
+    "importJobTitle": "Import a Talend .item job",
+    "behind_one": "{{count}} change in Development to receive. Commit and Push your work first, then Pull.",
+    "behind_other": "{{count}} changes in Development to receive. Commit and Push your work first, then Pull.",
+    "behindOpen": "Open Git"
   },
   "editorTabs": {
     "ariaLabel": "Editor views",

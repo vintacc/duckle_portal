@@ -107,7 +107,10 @@
     "project": "Progetto",
     "components": "Componenti",
     "importJob": "Talend",
-    "importJobTitle": "Importa un job Talend .item"
+    "importJobTitle": "Importa un job Talend .item",
+    "behind_one": "{{count}} modifica di Sviluppo da ricevere. Prima invia il tuo lavoro con Commit e Push, poi fai Pull.",
+    "behind_other": "{{count}} modifiche di Sviluppo da ricevere. Prima invia il tuo lavoro con Commit e Push, poi fai Pull.",
+    "behindOpen": "Apri Git"
   },
   "editorTabs": {
     "ariaLabel": "Viste dell'editor",
