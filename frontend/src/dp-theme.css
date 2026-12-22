@@ -66,13 +66,14 @@
 }
 
 /* Chosen and hovered items: the Portal's light blue (D200), dark text. */
-:root[data-dp][data-theme='light'] :is(.repo-node, .job-tab, .engine-option, .palette-component, .modal-recent-item, .fb-row, .catalog-row, .quick-add-row, .context-menu-item, .connection-picker-item, .toolbar-more-item):hover:not(.is-disabled, .is-danger) {
+:root[data-dp][data-theme='light'] :is(.repo-node, .job-tab, .engine-option, .palette-component, .modal-recent-item, .fb-row, .catalog-row, .quick-add-row, .context-menu-item, .connection-picker-item, .toolbar-more-item, .git-panel-branch-btn):hover:not(.is-disabled, .is-danger, .is-current) {
     background: var(--dp-hover);
 }
 :root[data-dp][data-theme='light'] :is(.repo-node, .job-tab, .modal-recent-item, .fb-row, .catalog-row, .quick-add-row, .template-card, .filter-mode, .schedule-mode-button).is-active,
 :root[data-dp][data-theme='light'] :is(.preview-table, .bottom-preview-table, .dive-table) tr.is-selected td,
 :root[data-dp][data-theme='light'] .catalog-row.is-selected,
 :root[data-dp][data-theme='light'] .sql-completions li.is-active,
+:root[data-dp][data-theme='light'] .git-panel-branch-btn.is-current,
 :root[data-dp][data-theme='light'] .engine-option[aria-selected='true'] {
     background: var(--dp-sel);
     color: var(--text-1);
@@ -81,6 +82,11 @@
 /* Buttons without a font of their own fell back to the browser default. :where keeps the code ones monospace. */
 :where(:root[data-dp]) button {
     font-family: inherit;
+}
+
+/* The field gives way to its button: the panel must not scroll sideways. */
+:root[data-dp] .git-panel-row .git-panel-input {
+    min-width: 0;
 }
 
 /* Pipeline names are names, not code. */
