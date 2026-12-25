@@ -25,6 +25,8 @@
     --btn-primary-bg: #003b74;
     --btn-primary-bg-strong: #002a55;
     --btn-primary-fg: #ffffff;
+    --btn-soft: #dbe7f5;
+    --btn-soft-hover: #c3d7ee;
     --accent-soft: rgba(0, 59, 116, 0.08);
     --accent-glow: rgba(0, 59, 116, 0.18);
     --gradient-brand: linear-gradient(135deg, #003b74, #1b578a);
@@ -282,4 +284,38 @@
 }
 .repo-behind button:hover {
     text-decoration: underline;
+}
+
+/* D230: same buttons as the Portal (--btn-* in its styles.css): dark blue for the main action, light blue for the others. */
+:root[data-dp][data-theme='light'] :is(.btn:not(.btn-icon, .is-danger), .git-panel-btn, .git-panel-cta, .acct-btn, .dive-btn, .tour-btn, .backfill-btn, .repo-action-button,
+    .toolbar-button:not(.toolbar-stop), .schema-autodetect-button, .properties-mapper-button) {
+    background: var(--btn-soft);
+    border-color: transparent;
+    border-radius: 8px;
+    color: var(--accent);
+    font-weight: 600;
+    box-shadow: none;
+    filter: none;
+}
+:root[data-dp][data-theme='light'] :is(.btn:not(.btn-icon, .is-danger), .git-panel-btn, .acct-btn, .dive-btn, .tour-btn, .backfill-btn, .repo-action-button,
+    .toolbar-button:not(.toolbar-stop)):hover:not(:disabled) {
+    background: var(--btn-soft-hover);
+}
+:root[data-dp][data-theme='light'] :is(.btn-primary, .btn-claude, .git-panel-cta, .acct-btn-primary, .dive-btn.primary, .tour-btn.primary, .toolbar-run,
+    .schema-autodetect-button, .properties-mapper-button):not(.is-danger, #dp) {
+    background: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+}
+:root[data-dp][data-theme='light'] :is(.btn-primary, .btn-claude, .git-panel-cta, .acct-btn-primary, .dive-btn.primary, .tour-btn.primary, .toolbar-run,
+    .schema-autodetect-button, .properties-mapper-button):not(.is-danger, #dp):hover:not(:disabled) {
+    background: var(--btn-primary-bg-strong);
+}
+:root[data-dp][data-theme='light'] :is(.git-panel-btn-danger, .backfill-btn-danger):not(#dp) {
+    color: var(--danger);
+}
+:root[data-dp][data-theme='light'] :is(.btn:not(.btn-icon), .git-panel-btn, .git-panel-cta, .acct-btn, .dive-btn, .tour-btn, .backfill-btn, .toolbar-button,
+    .schema-autodetect-button, .properties-mapper-button):not(#dp):disabled {
+    background: #e8ecf1;
+    color: #6f7985;
+    opacity: 1;
 }
